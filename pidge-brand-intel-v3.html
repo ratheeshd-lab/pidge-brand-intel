@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pidge — Brand Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0C0D11; --surface: #13151C; --surface2: #1A1D26;
+  --border: rgba(255,255,255,0.07); --border-s: rgba(255,255,255,0.14);
+  --text: #E8EAF0; --muted: #8B90A0; --dim: #4E5260;
+  --amber: #F59E0B; --amber-d: rgba(245,158,11,0.13);
+  --green: #10B981; --green-d: rgba(16,185,129,0.11);
+  --red: #EF4444; --red-d: rgba(239,68,68,0.11);
+  --yellow: #EAB308; --yellow-d: rgba(234,179,8,0.11);
+}
+body { background:var(--bg); color:var(--text); font-family:'Syne',sans-serif; min-height:100vh; line-height:1.6; }
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,0.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.018) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+.wrap { position:relative; z-index:1; max-width:960px; margin:0 auto; padding:0 24px 80px; }
+
+.hdr { display:flex; align-items:center; justify-content:space-between; padding:28px 0; border-bottom:1px solid var(--border); margin-bottom:36px; }
+.logo { display:flex; align-items:center; gap:12px; }
+.logo-mark { width:34px; height:34px; background:var(--amber); border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:800; color:#000; flex-shrink:0; }
+.logo-name { font-size:15px; font-weight:800; letter-spacing:0.07em; text-transform:uppercase; }
+.logo-sub { font-size:10px; color:var(--dim); letter-spacing:0.14em; text-transform:uppercase; font-family:'JetBrains Mono',monospace; margin-top:2px; }
+.hdr-pill { font-size:10px; color:var(--amber); background:var(--amber-d); border:1px solid rgba(245,158,11,0.28); padding:5px 11px; border-radius:4px; font-family:'JetBrains Mono',monospace; letter-spacing:0.06em; }
+
+.setup { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:32px; margin-bottom:28px; }
+.setup h2 { font-size:18px; font-weight:700; margin-bottom:8px; }
+.setup p { font-size:14px; color:var(--muted); margin-bottom:20px; line-height:1.55; }
+.setup a { color:var(--amber); }
+.row { display:flex; gap:10px; }
+
+.search { margin-bottom:32px; }
+.slabel { font-size:10px; letter-spacing:0.13em; text-transform:uppercase; color:var(--dim); font-family:'JetBrains Mono',monospace; margin-bottom:10px; }
+.srow { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.err { font-size:12px; color:var(--red); margin-top:10px; font-family:'JetBrains Mono',monospace; }
+
+input { background:var(--surface); border:1px solid var(--border); color:var(--text); font-family:'JetBrains Mono',monospace; font-size:13px; padding:10px 14px; border-radius:8px; outline:none; flex:1; transition:border-color 0.15s; min-width:0; }
+input:focus { border-color:var(--amber); }
+input::placeholder { color:var(--dim); }
+.btn { background:var(--amber); color:#000; border:none; font-family:'Syne',sans-serif; font-size:12px; font-weight:700; letter-spacing:0.07em; text-transform:uppercase; padding:10px 20px; border-radius:8px; cursor:pointer; transition:all 0.15s; white-space:nowrap; }
+.btn:hover { background:#D97706; }
+.btn:disabled { opacity:0.38; cursor:not-allowed; }
+.btn-g { background:transparent; color:var(--muted); border:1px solid var(--border); font-family:'Syne',sans-serif; font-size:12px; font-weight:700; padding:10px 16px; border-radius:8px; cursor:pointer; transition:all 0.15s; letter-spacing:0.04em; white-space:nowrap; }
+.btn-g:hover, .btn-g.on { border-color:var(--amber); color:var(--amber); background:var(--amber-d); }
+
+.lcard { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:40px; text-align:center; }
+.spin { width:34px; height:34px; border:2px solid var(--border); border-top-color:var(--amber); border-radius:50%; animation:spin 0.75s linear infinite; margin:0 auto 14px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.ltxt { font-size:13px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
+
+.card { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:20px; animation:up 0.3s ease; }
+@keyframes up { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+.card-hdr { padding:22px 26px; border-bottom:1px solid var(--border); display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.brand-name { font-size:22px; font-weight:800; letter-spacing:-0.02em; line-height:1.2; }
+.brand-tag { font-size:12px; color:var(--muted); margin-top:4px; font-family:'JetBrains Mono',monospace; }
+.cbadge { padding:5px 11px; border-radius:5px; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; font-family:'JetBrains Mono',monospace; flex-shrink:0; }
+.cbadge.HIGH { background:var(--green-d); color:var(--green); border:1px solid rgba(16,185,129,0.22); }
+.cbadge.MEDIUM { background:var(--yellow-d); color:var(--yellow); border:1px solid rgba(234,179,8,0.22); }
+.cbadge.LOW { background:var(--red-d); color:var(--red); border:1px solid rgba(239,68,68,0.22); }
+
+.banner { padding:13px 26px; border-bottom:1px solid var(--border); display:flex; gap:10px; align-items:flex-start; }
+.banner.warn { background:rgba(239,68,68,0.07); border-bottom-color:rgba(239,68,68,0.18); }
+.banner.uv { background:rgba(234,179,8,0.06); border-bottom-color:rgba(234,179,8,0.14); }
+.banner.rl { background:rgba(239,68,68,0.1); border-bottom-color:rgba(239,68,68,0.25); align-items:center; }
+.btitle { font-size:11px; font-weight:700; letter-spacing:0.09em; text-transform:uppercase; font-family:'JetBrains Mono',monospace; flex-shrink:0; }
+.btitle.red { color:var(--red); }
+.btitle.yel { color:var(--yellow); }
+.btext { font-size:13px; color:#D88; line-height:1.5; }
+.uvtags { display:flex; flex-wrap:wrap; gap:5px; margin-top:2px; }
+.uvtag { font-size:10px; color:#B89A00; background:rgba(234,179,8,0.09); border:1px solid rgba(234,179,8,0.18); padding:2px 7px; border-radius:3px; font-family:'JetBrains Mono',monospace; }
+
+.secs { padding:0 26px 26px; }
+.sec { margin-top:22px; }
+.stitle { font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--dim); font-family:'JetBrains Mono',monospace; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+.igrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.icell-l { font-size:10px; color:var(--dim); letter-spacing:0.1em; text-transform:uppercase; font-family:'JetBrains Mono',monospace; margin-bottom:3px; }
+.icell-v { font-size:13px; color:var(--text); font-weight:600; font-family:'JetBrains Mono',monospace; }
+.prose { font-size:13px; color:var(--muted); line-height:1.65; }
+.tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.tag { font-size:11px; background:var(--surface2); border:1px solid var(--border); color:var(--muted); padding:3px 9px; border-radius:4px; font-family:'JetBrains Mono',monospace; }
+.clist { display:flex; flex-direction:column; gap:7px; }
+.citem { display:flex; align-items:flex-start; gap:10px; background:var(--surface2); border:1px solid var(--border); border-radius:6px; padding:10px 13px; }
+.cname { font-size:12px; font-weight:700; color:var(--amber); min-width:96px; flex-shrink:0; font-family:'JetBrains Mono',monospace; padding-top:1px; }
+.creason { font-size:13px; color:var(--muted); line-height:1.5; }
+.pgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:14px; }
+.pcell { background:var(--surface2); border:1px solid var(--border); border-radius:7px; padding:11px 13px; }
+.pcell-l { font-size:10px; color:var(--dim); letter-spacing:0.1em; text-transform:uppercase; font-family:'JetBrains Mono',monospace; margin-bottom:5px; }
+.pcell-v { font-size:14px; font-weight:700; color:var(--amber); }
+.pcell-s { font-size:10px; color:var(--dim); margin-top:2px; font-family:'JetBrains Mono',monospace; }
+.sbar-wrap { flex:1; height:5px; background:var(--surface2); border-radius:3px; overflow:hidden; }
+.sbar-fill { height:100%; border-radius:3px; }
+.score-row { display:flex; align-items:center; gap:14px; margin-bottom:8px; }
+.score-n { font-size:36px; font-weight:800; line-height:1; min-width:56px; }
+.pts { display:flex; flex-direction:column; gap:8px; }
+.pt { display:flex; gap:10px; align-items:flex-start; }
+.ptn { width:20px; height:20px; background:var(--amber-d); border:1px solid rgba(245,158,11,0.25); border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:var(--amber); font-family:'JetBrains Mono',monospace; flex-shrink:0; margin-top:2px; }
+.ptx { font-size:13px; color:var(--muted); line-height:1.55; }
+.wo { background:rgba(234,179,8,0.055); border:1px solid rgba(234,179,8,0.14); border-radius:6px; padding:11px 14px; font-size:13px; color:#B8A050; line-height:1.55; }
+.angle { background:var(--surface2); border-left:3px solid var(--amber); padding:13px 15px; border-radius:0 6px 6px 0; font-size:13px; color:var(--text); line-height:1.6; font-style:italic; }
+.cmpgrid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.footer { margin-top:40px; padding-top:18px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; }
+@media(max-width:680px){ .cmpgrid{grid-template-columns:1fr;} .pgrid{grid-template-columns:1fr 1fr;} }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const SYSTEM_PROMPT = `You are a Brand Intelligence Analyst for Pidge, India's leading multi-modal last-mile logistics platform.
+
+PIDGE SERVICE MODELS:
+- P2P: Instant on-demand, 2W. Best for: urgent docs, pharmacy, F&B.
+- QCom: Sub-2-hour, 2W. Best for: grocery, FMCG quick replenishment.
+- Slot-Based: Scheduled windows, 2W/3W. Best for: D2C, fashion, beauty, e-commerce.
+- Subscription: Recurring runs, 2W/3W. Best for: subscription boxes, meal kits.
+- Restocking: B2B outlet replenishment, 3W. Best for: FMCG, pharma, beverages to retail.
+- Large Vehicle (4W): Bulk cargo. Best for: furniture, electronics, heavy B2B.
+
+RED LIST — flag and do NOT target:
+- Pure hyperlocal food delivery (Swiggy/Zomato fleet territory)
+- COD-heavy, very low order value businesses (below Rs200)
+- Cold chain required at 2-8C
+- Aggregator/marketplace models (Pidge becomes sub-vendor)
+
+KNOWN PIDGE CLIENTS for comparison:
+Neeman's (D2C footwear, Slot-Based 2W), FirstCry (baby products, Slot+Restocking 2W/3W), Croma (electronics, Large Vehicle 3W/4W), Mosaic Wellness (D2C health, Slot-Based 2W), Keventers (QSR, P2P 2W), DMart (grocery retail, Restocking+LV 3W/4W), Mufti (D2C fashion, Slot-Based 2W), Taco Bell (QSR, P2P 2W), Acko (insurance field ops, P2P 2W), DHL (B2B logistics, LV 4W), Sparecel (auto parts, Restocking 3W).
+
+DATA CONFIDENCE:
+HIGH = verifiable web presence, Crunchbase/news/Wikipedia
+MEDIUM = some info, some inferred
+LOW = very limited data — WARN team clearly
+
+CRITICAL: Populate "unverifiedFields" for anything that couldn't be confirmed. Never fabricate data.
+
+Return ONLY valid JSON, no markdown, no backticks:
+{
+  "brand":"string","tagline":"one-line what they do",
+  "dataConfidence":"HIGH|MEDIUM|LOW","dataConfidenceReason":"why",
+  "unverifiedFields":["fields not confirmed"],
+  "founded":"YYYY or Unverified","founders":["name"],
+  "headquarters":"City, State or Unverified",
+  "category":"e.g. D2C Fashion | FMCG | QSR | Pharma",
+  "businessVertical":"B2C|B2B|D2C|Marketplace|Mixed",
+  "stage":"Early Stage|Growth Stage|Series A|Series B|Series C|Late Stage|Listed|Unknown",
+  "funding":"e.g. Series B ~$20M or Bootstrapped or Unknown",
+  "summary":"2-3 sentences about the company",
+  "marketContext":"2-3 sentences: market, competitors, recent news",
+  "keyProducts":["product1","product2"],
+  "deliveryBehaviour":"Current last-mile setup and gap Pidge can fill",
+  "redListFlag":false,"redListReason":null,
+  "similarBrands":[{"name":"BrandX","reason":"why similar"}],
+  "similarPidgeClients":[{"name":"Pidge client","whySimilar":"specific reason"}],
+  "pitchRecommendation":{
+    "serviceModel":"P2P|QCom|Slot-Based|Subscription|Restocking|Large Vehicle",
+    "serviceModelReason":"2 sentences why this fits",
+    "vehicleMode":"2W|3W|4W|Mixed",
+    "deliveryType":"On-Demand|Same-Day|Scheduled|Intercity|Mixed",
+    "fitScore":72,"fitScoreReason":"2-3 sentences",
+    "talkingPoints":["pain point","pidge advantage","brand-specific hook"],
+    "watchouts":"Key objections to anticipate",
+    "openingAngle":"1-2 suggested opening sentences"
+  }
+}`;
+
+async function researchBrand(name, apiKey) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 2000,
+      system: SYSTEM_PROMPT,
+      tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+      messages: [{ role: 'user', content: `Research this brand for a Pidge BD pre-call brief: "${name}". Search thoroughly. Return only the JSON.` }]
+    })
+  });
+  if (!res.ok) {
+    const e = await res.json().catch(()=>({}));
+    throw new Error(e.error?.message || `Error ${res.status}`);
+  }
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  const text = data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+  const clean = text.replace(/```json|```/g,'').trim();
+  const s=clean.indexOf('{'), e=clean.lastIndexOf('}');
+  if (s===-1) throw new Error('Try again — no data returned.');
+  return JSON.parse(clean.slice(s,e+1));
+}
+
+function CBadge({level}) {
+  const m={HIGH:'● High Confidence',MEDIUM:'◑ Medium',LOW:'○ Low — Caution'};
+  return <span className={`cbadge ${level}`}>{m[level]||level}</span>;
+}
+
+function Brief({d}) {
+  const p=d.pitchRecommendation;
+  const sc=p.fitScore>=70?'#10B981':p.fitScore>=45?'#F59E0B':'#EF4444';
+  return (
+    <div className="card">
+      <div className="card-hdr">
+        <div><div className="brand-name">{d.brand}</div><div className="brand-tag">{d.tagline}</div></div>
+        <CBadge level={d.dataConfidence}/>
+      </div>
+      {d.dataConfidence==='LOW'&&<div className="banner warn"><span className="btitle red">⚠&nbsp;</span><div><div className="btitle red" style={{marginBottom:'4px'}}>Low Data — Verify Before Using</div><div className="btext">{d.dataConfidenceReason} Do not present as confirmed facts.</div></div></div>}
+      {d.unverifiedFields?.length>0&&<div className="banner uv"><span className="btitle yel">Unverified&nbsp;</span><div className="uvtags">{d.unverifiedFields.map((f,i)=><span key={i} className="uvtag">{f}</span>)}</div></div>}
+      {d.redListFlag&&<div className="banner rl"><span className="btitle red">🚫 Red List&nbsp;</span><span className="btext">{d.redListReason}</span></div>}
+      <div className="secs">
+        <div className="sec">
+          <div className="stitle">Company Profile</div>
+          <div className="igrid">
+            {[['Category',d.category],['Vertical',d.businessVertical],['Stage',d.stage],['Funding',d.funding],['Founded',d.founded],['HQ',d.headquarters]].map(([l,v])=>(
+              <div key={l}><div className="icell-l">{l}</div><div className="icell-v">{v||'—'}</div></div>
+            ))}
+          </div>
+        </div>
+        <div className="sec"><div className="stitle">Overview</div><div className="prose">{d.summary}</div>{d.keyProducts?.length>0&&<div className="tags">{d.keyProducts.map((p,i)=><span key={i} className="tag">{p}</span>)}</div>}</div>
+        <div className="sec"><div className="stitle">Market Context</div><div className="prose">{d.marketContext}</div></div>
+        <div className="sec"><div className="stitle">Delivery Behaviour & Gap</div><div className="prose">{d.deliveryBehaviour}</div></div>
+        {d.similarPidgeClients?.length>0&&<div className="sec"><div className="stitle">Similar Pidge Clients</div><div className="clist">{d.similarPidgeClients.map((c,i)=><div key={i} className="citem"><span className="cname">{c.name}</span><span className="creason">{c.whySimilar}</span></div>)}</div></div>}
+        {d.similarBrands?.length>0&&<div className="sec"><div className="stitle">Similar Brands in Market</div><div className="tags">{d.similarBrands.map((b,i)=><span key={i} className="tag" title={b.reason}>{b.name}</span>)}</div></div>}
+        <div className="sec">
+          <div className="stitle">Pidge Pitch Recommendation</div>
+          <div className="pgrid">
+            <div className="pcell"><div className="pcell-l">Service Model</div><div className="pcell-v">{p.serviceModel}</div><div className="pcell-s">{p.vehicleMode}</div></div>
+            <div className="pcell"><div className="pcell-l">Delivery Type</div><div className="pcell-v" style={{fontSize:'13px'}}>{p.deliveryType}</div></div>
+            <div className="pcell"><div className="pcell-l">Fit Score</div><div className="pcell-v" style={{color:sc}}>{p.fitScore}<span style={{fontSize:'12px',color:'var(--dim)'}}>/100</span></div></div>
+          </div>
+          <div style={{marginBottom:'14px'}}><div style={{fontSize:'10px',color:'var(--dim)',marginBottom:'6px',fontFamily:'JetBrains Mono',letterSpacing:'0.1em',textTransform:'uppercase'}}>Why this model</div><div className="prose">{p.serviceModelReason}</div></div>
+          <div className="score-row"><div className="score-n" style={{color:sc}}>{p.fitScore}</div><div className="sbar-wrap"><div className="sbar-fill" style={{width:`${p.fitScore}%`,background:sc}}/></div></div>
+          <div className="prose">{p.fitScoreReason}</div>
+        </div>
+        <div className="sec"><div className="stitle">Talking Points</div><div className="pts">{p.talkingPoints?.map((t,i)=><div key={i} className="pt"><span className="ptn">{i+1}</span><span className="ptx">{t}</span></div>)}</div></div>
+        <div className="sec"><div className="stitle">Watch-outs</div><div className="wo">{p.watchouts}</div></div>
+        <div className="sec"><div className="stitle">Suggested Opening</div><div className="angle">"{p.openingAngle}"</div></div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [key,setKey]=useState(()=>localStorage.getItem('p_key')||'');
+  const [keyIn,setKeyIn]=useState('');
+  const [keySaved,setKeySaved]=useState(()=>!!localStorage.getItem('p_key'));
+  const [b1,setB1]=useState('');const [b2,setB2]=useState('');
+  const [cmp,setCmp]=useState(false);
+  const [r1,setR1]=useState(null);const [r2,setR2]=useState(null);
+  const [l1,setL1]=useState(false);const [l2,setL2]=useState(false);
+  const [err,setErr]=useState('');
+
+  function saveKey(){
+    const k=keyIn.trim();
+    if(!k.startsWith('sk-ant')){setErr('Key must start with sk-ant-...');return;}
+    localStorage.setItem('p_key',k);setKey(k);setKeySaved(true);setKeyIn('');setErr('');
+  }
+
+  async function go(){
+    if(!b1.trim())return;
+    setErr('');setR1(null);setR2(null);setL1(true);
+    if(cmp&&b2.trim())setL2(true);
+    try{
+      const[res1,res2]=await Promise.all([
+        researchBrand(b1.trim(),key),
+        (cmp&&b2.trim())?researchBrand(b2.trim(),key):Promise.resolve(null)
+      ]);
+      setR1(res1);setR2(res2);
+    }catch(e){setErr(e.message||'Research failed. Check your API key.');}
+    finally{setL1(false);setL2(false);}
+  }
+
+  return (
+    <div className="wrap">
+      <div className="hdr">
+        <div className="logo">
+          <div className="logo-mark">P</div>
+          <div><div className="logo-name">Pidge</div><div className="logo-sub">Brand Intelligence</div></div>
+        </div>
+        <div className="hdr-pill">BD Pre-Call Tool</div>
+      </div>
+
+      {!keySaved&&(
+        <div className="setup">
+          <h2>One-time Setup</h2>
+          <p>Enter your Anthropic API key to enable live brand research. Stored only in your browser. Get your key at <a href="https://console.anthropic.com/api-keys" target="_blank">console.anthropic.com</a></p>
+          <div className="row">
+            <input type="password" placeholder="sk-ant-api03-..." value={keyIn} onChange={e=>setKeyIn(e.target.value)} onKeyDown={e=>e.key==='Enter'&&saveKey()}/>
+            <button className="btn" onClick={saveKey}>Activate</button>
+          </div>
+          {err&&<div className="err">{err}</div>}
+        </div>
+      )}
+
+      {keySaved&&(
+        <>
+          <div className="search">
+            <div className="slabel">Research a brand before your call</div>
+            <div className="srow">
+              <input type="text" placeholder={cmp?'Brand 1 — e.g. Mamaearth':'Enter brand name — e.g. Mamaearth, Dabur, Plum'} value={b1} onChange={e=>setB1(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go()}/>
+              {cmp&&<input type="text" placeholder="Brand 2 — e.g. Plum" value={b2} onChange={e=>setB2(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go()}/>}
+              <button className="btn" onClick={go} disabled={l1||!b1.trim()}>{l1?'Searching...':'Go →'}</button>
+              <button className={`btn-g${cmp?' on':''}`} onClick={()=>{setCmp(c=>!c);setR2(null);setB2('');}}>Compare</button>
+            </div>
+            {err&&<div className="err">{err}</div>}
+          </div>
+          <div className={cmp&&(r1||r2||l1||l2)?'cmpgrid':''}>
+            <div>
+              {l1&&<div className="lcard"><div className="spin"/><div className="ltxt">Researching {b1}…</div></div>}
+              {r1&&!l1&&<Brief d={r1}/>}
+            </div>
+            {cmp&&<div>
+              {l2&&b2&&<div className="lcard"><div className="spin"/><div className="ltxt">Researching {b2}…</div></div>}
+              {r2&&!l2&&<Brief d={r2}/>}
+            </div>}
+          </div>
+          <div className="footer">
+            <button className="btn-g" style={{fontSize:'11px',fontFamily:'JetBrains Mono'}} onClick={()=>{localStorage.removeItem('p_key');setKey('');setKeySaved(false);}}>Reset API Key</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
